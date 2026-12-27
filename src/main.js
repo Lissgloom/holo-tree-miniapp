@@ -1,8 +1,10 @@
 import '@fontsource/great-vibes/cyrillic.css'
 import '@fontsource/great-vibes/latin.css'
 import './styles/main.css'
+import { createChimes } from './audio/chimes.js'
 import { Group } from 'three'
-import { APP_TITLE, FINAL_WISH, INITIAL_TREE_HSV, ornamentsData } from './config/ornamentsData.js'
+import { appConfig } from './config/appConfig.js'
+import { FINAL_WISH, ornamentsData } from './config/ornamentsData.js'
 import { initTelegram } from './telegram.js'
 import { createRenderer } from './scene/createRenderer.js'
 import { createTree, createStar } from './scene/createTree.js'
@@ -20,12 +22,14 @@ const dock = document.getElementById('palette')
 const focus = document.getElementById('focus')
 const title = document.querySelector('h1')
 const feedback = initTelegram()
+const chimes = createChimes(document.getElementById('sound'))
 const opened = readOpened(ornamentsData)
 const hints = createHints(opened, ornamentsData.length)
-if (APP_TITLE) {
+if (appConfig.dedication) {
   title.hidden = false
-  title.textContent = APP_TITLE
-  document.title = APP_TITLE + " ✨ Ёлка с пожеланиями"
+  title.classList.toggle('long', appConfig.dedication.length > 14)
+  title.textContent = appConfig.dedication
+  document.title = appConfig.dedication + ' · Ёлка с пожеланиями'
 }
 
 let busy = false, finale = false, fireworks, interaction
@@ -33,12 +37,22 @@ const modal = createWishModal(() => {
   if (finale) {
     finale = false
     fireworks?.celebrate()
+    chimes.play(true)
     setTimeout(() => modal.open(FINAL_WISH), fireworks ? 1800 : 0)
   } else {
     busy = false
     interaction?.clear()
   }
+}, item => {
+  feedback.selection()
+  markRead(item)
 })
+
+function markRead(item) {
+  if (opened.has(item.id)) return
+  hints.record(item.id)
+  if (opened.size === ornamentsData.length) finale = true
+}
 
 function finishLoading() {
   const splash = document.getElementById('splash')
@@ -60,8 +74,8 @@ function openWish(item, position) {
   feedback.success()
   hints.hide()
   interaction?.clear()
-  finale = !opened.has(item.id) && opened.size + 1 === ornamentsData.length
-  hints.record(item.id)
+  markRead(item)
+  chimes.play()
   if (position) fireworks.burst(position, item.color)
   setTimeout(() => modal.open(item), position ? 230 : 0)
 }
@@ -81,7 +95,9 @@ function start(context) {
   scene.add(display, createSnow(light))
   fireworks = createFireworks(scene, light)
 
-  const palette = createPalette(INITIAL_TREE_HSV, feedback, hsv => {
+  const palette = createPalette(appConfig.moods, feedback, (hsv, wave) => {
+    if (wave) light.uWave.value = light.uTime.value
+    light.uSky.value.fromArray(hsv.sky)
     light.uColor.value.fromArray(rgb(hsv.h, 1 - (1 - hsv.s) ** 1.66))
     light.uVal.value = hsv.v
   })

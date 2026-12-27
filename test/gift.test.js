@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { appConfig } from '../src/config/appConfig.js'
 import { Group, OrthographicCamera, Raycaster, Vector2 } from 'three'
 import { ornamentsData } from '../src/config/ornamentsData.js'
 import { isDoubleTap, createInteraction } from '../src/scene/interaction.js'
@@ -9,24 +9,19 @@ import { growTree, TIERS } from '../src/scene/createTree.js'
 import { createSnow } from '../src/scene/createSnow.js'
 import { rgb } from '../src/ui/ColorPaletteDock.js'
 
-test('20 уникальных шариков и локальные медиа', () => {
+test('Слоты для фото и видео, последняя карточка без слота', () => {
   assert.equal(ornamentsData.length, 20)
   assert.equal(new Set(ornamentsData.map(item => item.id)).size, 20)
   for (const item of ornamentsData) {
     assert.ok(item.title && item.text)
     assert.match(item.color, /^#[\da-f]{6}$/i)
-    if (!item.media) continue
-    const { type, src } = item.media
-    assert.ok(['image', 'video'].includes(type))
-    const name = src.split('/').pop()
-    assert.equal(src, './media/' + name)
-    const source = new URL('../public/media/', import.meta.url)
-    const output = new URL('../dist/media/', import.meta.url)
-    assert.ok(readdirSync(source).includes(name), src)
-    if (existsSync(new URL('../dist/', import.meta.url))) {
-      assert.ok(readdirSync(output).includes(name), src)
-      assert.ok(readFileSync(new URL(name, source)).equals(readFileSync(new URL(name, output))))
+    if (item.id === 20) {
+      assert.equal(item.media, null)
+      continue
     }
+    const { type, src } = item.media
+    assert.equal(type, [4, 12, 17].includes(item.id) ? 'video' : 'image')
+    if (appConfig.templateMode) assert.equal(src, undefined)
   }
 })
 

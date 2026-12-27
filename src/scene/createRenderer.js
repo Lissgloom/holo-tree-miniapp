@@ -12,6 +12,8 @@ export function createRenderer(canvas, context) {
   camera.position.z = 30
   const light = {
     uTime: { value: 0 },
+    uWave: { value: -5 },
+    uSky: { value: new Vector3() },
     uDpr: { value: 1 },
     uScale: { value: 1 }, // физические пиксели на единицу 3D-сцены
     uStretch: { value: 1 },
@@ -34,7 +36,7 @@ export function createRenderer(canvas, context) {
     fragmentShader: /* glsl */ `
       uniform vec2 uView;
       uniform float uCenter, uVal, uStretch;
-      uniform vec3 uColor;
+      uniform vec3 uColor, uSky;
       varying vec2 vPos;
       void main() {
         vec2 p = vPos * .5 * uView + vec2(0., uCenter);
@@ -43,7 +45,8 @@ export function createRenderer(canvas, context) {
         vec2 floorPos = (p - vec2(0., .24)) / vec2(2.6, .26);
         float floorGlow = exp(-dot(floorPos, floorPos));
         vec3 ambient = vec3(.008, .012, .032) * (1. - .47 * dot(vPos,vPos));
-        vec3 tint = mix(uColor, vec3(.33, .43, .94), .26);
+        vec3 tint = mix(uColor, uSky, .37);
+        ambient += uSky * (.033 + .045 * fog);
         float grain = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.0671,.00584))));
         gl_FragColor = vec4(ambient + tint * (.046 * fog + .065 * floorGlow) * uVal
           + (grain - .5) / 255., 1.);
