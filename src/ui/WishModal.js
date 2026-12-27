@@ -1,6 +1,7 @@
+import { ornamentsData } from '../config/ornamentsData.js'
 import { appConfig } from '../config/appConfig.js'
 
-export function createWishModal(afterClose) {
+export function createWishModal(afterClose, onNavigate) {
   const dialog = document.getElementById('wish')
   const card = dialog.querySelector('article')
   const scroll = dialog.querySelector('.message-scroll')
@@ -8,7 +9,7 @@ export function createWishModal(afterClose) {
   const media = dialog.querySelector('.media')
   let closing = false, drag, timer
 
-  let previewUrl
+  let previewUrl, current = -1
 
   function clearMedia() {
     if (previewUrl) {
@@ -120,15 +121,35 @@ export function createWishModal(afterClose) {
 
   function open(item) {
     dialog.style.setProperty('--accent', item.color)
-    dialog.querySelector('.badge').textContent = item.id ? `Шарик № ${item.id}` : 'Все желания открыты'
+    current = ornamentsData.indexOf(item)
+    dialog.querySelector('nav').classList.toggle('final', current < 0)
+    dialog.querySelector('.badge').textContent = current < 0 ? 'Все желания открыты'
+      : String(current + 1).padStart(2, '0') + ' / ' + ornamentsData.length
     dialog.querySelector('h2').textContent = item.title
     dialog.querySelector('.message').textContent = item.text
     dialog.querySelector('footer').textContent = item.caption || item.date || ''
     drag = null
     loadMedia(item)
-    dialog.showModal()
+    if (!dialog.open) dialog.showModal()
     scroll.scrollTop = 0
   }
+  function step(direction) {
+    if (closing || current < 0) return
+    const n = ornamentsData.length
+    const item = ornamentsData[(current + direction + n) % n]
+    onNavigate(item)
+    open(item)
+  }
+  dialog.querySelector('.previous').onclick = () => step(-1)
+  dialog.querySelector('.next').onclick = () => step(1)
+  dialog.addEventListener('keydown', e => {
+    if (e.target.closest('video') || e.altKey || e.metaKey || e.ctrlKey) return
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault()
+      step(e.key === 'ArrowLeft' ? -1 : 1)
+    }
+  })
+
   function close() {
     if (closing || !dialog.open) return
     closing = true
