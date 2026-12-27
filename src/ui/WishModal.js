@@ -1,3 +1,5 @@
+import { appConfig } from '../config/appConfig.js'
+
 export function createWishModal(afterClose) {
   const dialog = document.getElementById('wish')
   const card = dialog.querySelector('article')
@@ -6,7 +8,14 @@ export function createWishModal(afterClose) {
   const media = dialog.querySelector('.media')
   let closing = false, drag, timer
 
+  let previewUrl
+
   function clearMedia() {
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl)
+      previewUrl = null
+    }
+    media.classList.remove('loading')
     clearTimeout(timer)
     const video = media.querySelector('video')
     if (video) {
@@ -18,10 +27,42 @@ export function createWishModal(afterClose) {
     media.replaceChildren()
   }
 
-  function loadMedia(item) {
+  function showSlot(item, error = '') {
+    const video = item.media.type === 'video'
+    const slot = document.createElement('button')
+    slot.className = 'slot'
+    const icon = video
+      ? '<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4Z"/>'
+      : '<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m3 18 5-5 4 4 4-6 5 6"/>'
+    slot.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>
+      <strong>Место для ${video ? 'видео' : 'фото'}</strong>
+      <span>${video ? 'MP4' : 'JPEG / PNG / WebP'}</span>
+      <small>Файл останется в вашем браузере</small>`
+    if (error) slot.querySelector('span').textContent = error
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.hidden = true
+    const formats = video ? ['video/mp4'] : ['image/jpeg', 'image/png', 'image/webp']
+    input.accept = formats.join(',')
+    slot.onclick = () => input.click()
+    input.onchange = () => {
+      const file = input.files[0]
+      if (!file || !input.isConnected) return
+      if (!formats.includes(file.type)) {
+        slot.querySelector('span').textContent = 'Выберите файл поддерживаемого формата'
+        return
+      }
+      loadMedia(item, file)
+    }
+    media.append(slot, input)
+  }
+
+  function loadMedia(item, file) {
     clearMedia()
     media.hidden = !item.media
     if (!item.media) return
+    if (appConfig.templateMode && !file) return showSlot(item)
+    if (file) previewUrl = URL.createObjectURL(file)
     const isVideo = item.media.type === 'video'
     const asset = document.createElement(isVideo ? 'video' : 'img')
     media.classList.add('loading')
@@ -34,6 +75,7 @@ export function createWishModal(afterClose) {
       if (!media.contains(asset)) return
       ready()
       clearMedia()
+      if (file) return showSlot(item, 'Не удалось открыть файл. Выберите другой')
       const retry = document.createElement('button')
       retry.textContent = 'Не загрузилось. Попробовать ещё раз'
       retry.className = 'retry'
@@ -66,7 +108,14 @@ export function createWishModal(afterClose) {
       photo.append(asset)
       media.append(photo)
     }
-    asset.src = item.media.src
+    asset.src = previewUrl || item.media.src
+    if (file) {
+      const reset = document.createElement('button')
+      reset.className = 'reset-media'
+      reset.textContent = 'Убрать из предпросмотра'
+      reset.onclick = () => loadMedia(item)
+      media.append(reset)
+    }
   }
 
   function open(item) {
