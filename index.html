@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+    <meta name="theme-color" content="#020308">
+    <meta name="color-scheme" content="dark">
+    <title>Ёлка с пожеланиями</title>
+    <style>
+      #splash{position:fixed;inset:0;z-index:10;display:grid;place-content:center;text-align:center;background:#020308;color:#e6ebff;font:16px system-ui;transition:opacity .5s}
+      #splash::before{content:"✦";font-size:50px;color:#ffe29e;text-shadow:0 0 28px #ffb64b;animation:breathe 1.2s ease-in-out infinite alternate}
+      @keyframes breathe{from{transform:scale(.78);opacity:.54}}
+      #splash.done{opacity:0;pointer-events:none}
+    </style>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ffd470' d='M32 2 40 23 63 24 45 39 51 61 32 48 13 61 19 39 1 24 24 23Z'/%3E%3C/svg%3E" >
+    <script async id="telegram-sdk" src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body style="margin:0;background:#020308">
+    <div id="splash" role="status">Зажигаем ёлку…</div>
+    <main id="gift">
+      <canvas id="scene" aria-label="Ёлка с пожеланиями. Свайп влево или вправо вращает ёлку. Двойное нажатие на шарик открывает его." tabindex="0"></canvas>
+      <header>
+        <button type="button" class="glass icon" id="focus" aria-label="Скрыть панель и надписи" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4m6 0h4a1 1 0 0 1 1 1v4m0 6v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>
+        </button>
+        <h1 hidden></h1>
+        <button type="button" class="glass" id="count">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4C9 10 8 11 2 12c6 1 7 2 8 8 1-6 2-7 8-8-6-1-7-2-8-8Z"/><path d="M18.5 1.5v6m-3-3h6m-2 11v4m-2-2h4"/></svg>
+          <strong>0</strong><span>/</span><span id="total"></span>
+        </button>
+      </header>
+      <div id="hint" class="glass" role="status"></div>
+      <section id="palette" aria-label="Цвет ёлки"></section>
+      <div id="fallback" hidden>
+        <p>Для объёмной ёлки нужен WebGL 2. Попробуй открыть ссылку в другом браузере или включить аппаратное ускорение.</p>
+        <button type="button" class="glass">Открыть пожелание</button>
+      </div>
+      <noscript>Включи JavaScript, чтобы увидеть ёлку.</noscript>
+    </main>
+    <dialog id="wish" aria-labelledby="wish-title">
+      <article>
+        <div class="handle" aria-hidden="true"></div>
+        <button class="icon close" aria-label="Закрыть" autofocus>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg>
+        </button>
+        <div class="badge"></div>
+        <h2 id="wish-title"></h2>
+        <div class="message-scroll">
+          <div class="media" hidden></div>
+          <p class="message"></p>
+          <footer></footer>
+        </div>
+      </article>
+    </dialog>
+  </body>
+</html>
