@@ -21,9 +21,18 @@
     <main id="gift">
       <canvas id="scene" aria-label="Ёлка с пожеланиями. Свайп влево или вправо вращает ёлку. Двойное нажатие на шарик открывает его." tabindex="0"></canvas>
       <header>
+        <div class="actions">
         <button type="button" class="glass icon" id="focus" aria-label="Скрыть панель и надписи" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4m6 0h4a1 1 0 0 1 1 1v4m0 6v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>
         </button>
+        <button type="button" class="glass icon" id="sound" aria-pressed="false" aria-label="Включить звук">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+            <path class="silent" d="m16 10 5 5m0-5-5 5"/>
+            <path class="ring" d="M16 9q3 3 0 6m3-9q5 6 0 12"/>
+          </svg>
+        </button>
+        </div>
         <h1 hidden></h1>
         <button type="button" class="glass" id="count">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4C9 10 8 11 2 12c6 1 7 2 8 8 1-6 2-7 8-8-6-1-7-2-8-8Z"/><path d="M18.5 1.5v6m-3-3h6m-2 11v4m-2-2h4"/></svg>
@@ -44,7 +53,15 @@
         <button class="icon close" aria-label="Закрыть" autofocus>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg>
         </button>
-        <div class="badge"></div>
+        <nav aria-label="Листать пожелания">
+          <button class="previous" aria-label="Предыдущий шарик">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+          </button>
+          <span class="badge" aria-live="polite"></span>
+          <button class="next" aria-label="Следующий шарик">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
+          </button>
+        </nav>
         <h2 id="wish-title"></h2>
         <div class="message-scroll">
           <div class="media" hidden></div>

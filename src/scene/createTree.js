@@ -129,8 +129,12 @@ export function createTree(uniforms) {
   const { lines, flow, mist, haze, lights, sparkle } = growTree()
   const drift = /* glsl */ `
     uniform vec3 uColor;
-    uniform float uVal, uTime, uScale;
+    uniform float uVal, uTime, uScale, uWave;
     varying vec3 vLight;
+    float sweep() {
+      float d = position.y + 1.5 - (uTime - uWave) * 10.8;
+      return 1. - smoothstep(.05, 1.65, abs(d));
+    }
     vec3 wind(vec3 p) {
       float gust = sin(3.2 * p.y + p.x * 1.7 + uTime * 1.18) + .32 * sin(7. * p.z - uTime * 2.);
       p.y += .012 * length(p.xz) * gust;
@@ -150,7 +154,8 @@ export function createTree(uniforms) {
         vec3 c = mix(uColor, vec3(.95,.97,1.), (1. - smoothstep(.05,.86,r)) * .69);
         float fade = 1. - .86 * smoothstep(.85, 1.18, r);
         float bright = (.34 + .86 * smoothstep(0., .62, r)) * (.56 + .64 * depth);
-        vLight = c * uVal * (.123 * gain * fade * bright * flow.y * flicker);
+        c = mix(c, vec3(1.), .43 * sweep());
+        vLight = c * (1. + .85 * sweep()) * uVal * (.123 * gain * fade * bright * flow.y * flicker);
         gl_Position = projectionMatrix * pos;
       }`,
     /* glsl */ `
@@ -166,7 +171,7 @@ export function createTree(uniforms) {
         float core = 1. - smoothstep(.06, .65, haze.x);
         vec3 c = mix(uColor, vec3(1.), core * smoothstep(1., 3., uVal) * .84);
         float power = (.008 * uVal + .0029 * uVal * uVal) * (1.04 - .33 * core);
-        vLight = c * haze.z * power;
+        vLight = c * haze.z * power * (1. + .56 * sweep());
         // Вне этого радиуса вклад тумана меньше одного уровня яркости.
         gl_PointSize = .72 * uScale * haze.y;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(wind(position), 1.);
