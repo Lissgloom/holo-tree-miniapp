@@ -2,7 +2,8 @@ import '@fontsource/great-vibes/cyrillic.css'
 import '@fontsource/great-vibes/latin.css'
 import './styles/main.css'
 import { Group } from 'three'
-import { APP_TITLE, FINAL_WISH, INITIAL_TREE_HSV, ornamentsData } from './config/ornamentsData.js'
+import { appConfig } from './config/appConfig.js'
+import { FINAL_WISH, ornamentsData } from './config/ornamentsData.js'
 import { initTelegram } from './telegram.js'
 import { createRenderer } from './scene/createRenderer.js'
 import { createTree, createStar } from './scene/createTree.js'
@@ -22,10 +23,10 @@ const title = document.querySelector('h1')
 const feedback = initTelegram()
 const opened = readOpened(ornamentsData)
 const hints = createHints(opened, ornamentsData.length)
-if (APP_TITLE) {
+if (appConfig.dedication) {
   title.hidden = false
-  title.textContent = APP_TITLE
-  document.title = APP_TITLE + " ✨ Ёлка с пожеланиями"
+  title.textContent = appConfig.dedication
+  document.title = appConfig.dedication + ' · Ёлка с пожеланиями'
 }
 
 let busy = false, finale = false, fireworks, interaction
@@ -81,7 +82,7 @@ function start(context) {
   scene.add(display, createSnow(light))
   fireworks = createFireworks(scene, light)
 
-  const palette = createPalette(INITIAL_TREE_HSV, feedback, hsv => {
+  const palette = createPalette(appConfig.initialColor, feedback, hsv => {
     light.uColor.value.fromArray(rgb(hsv.h, 1 - (1 - hsv.s) ** 1.66))
     light.uVal.value = hsv.v
   })
